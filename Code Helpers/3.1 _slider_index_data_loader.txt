@@ -1,0 +1,14 @@
+    public List<Banner> Slides { get; set; } = new List<Banner>();
+    public List<Banner> Banner1 { get; set; } = new List<Banner>();
+    public List<Banner> Banner2 { get; set; } = new List<Banner>();
+     
+    protected override async Task OnInitializedAsync()
+    {
+        using var dbContext = DbContextFactory.CreateDbContext();
+
+        var banners = await dbContext.Banners.ToListAsync();
+
+        Slides = banners.Where(x => x.Position == "Slider").OrderBy(x=>x.Priority).ToList();
+        Banner1 = banners.Where(x => x.Position == "Banner1").OrderBy(x => x.Priority).ToList();
+        Banner2 = banners.Where(x => x.Position == "Banner2").OrderBy(x => x.Priority).ToList();
+     }

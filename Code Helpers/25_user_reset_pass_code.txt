@@ -1,0 +1,32 @@
+    private bool loading = false;
+
+
+    private async Task HandleValidSubmit()
+    {
+        loading = true;
+        await Task.Delay(1500);
+
+        using var _context = DbFactory.CreateDbContext();
+
+        ////-------------------------------------------
+
+        var foundUser = await _context.Users.FirstOrDefaultAsync(x => x.Email == ResetPasswordModel.Email && x.RecoveryCode == ResetPasswordModel.RecoveryCode);
+        if (foundUser == null)
+        {
+            _errorMessage = "User not found";
+            loading = false;
+            return;
+        }
+
+        ////-------------------------------------------
+        foundUser.Password = ResetPasswordModel.NewPassword;
+        foundUser.RecoveryCode = 0;
+
+        _context.Users.Update(foundUser);
+        _context.SaveChanges();
+
+        ////-------------------------------------------
+
+        loading = false;
+        NavigationManager.NavigateTo("/login");
+    }

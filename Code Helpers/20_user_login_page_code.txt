@@ -1,0 +1,19 @@
+    [Inject]
+    protected PreloadService PreloadService { get; set; } = default!;
+    private string? _errorMessage = null;
+
+    private async Task HandleValidSubmit()
+    {
+
+        bool success = await _loginService.LoginAsync(LoginModel.Email, LoginModel.Password);
+
+        if (success)
+        {
+            NavigationManager.NavigateTo("/");
+        }
+        else
+        {
+            _errorMessage = "Invalid username or password.";
+        }
+
+    }

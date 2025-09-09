@@ -1,0 +1,17 @@
+<!-- Product Gallery Section -->
+<div class="col-md-8">
+    <h3>Product Gallery</h3>
+    <div class="row">
+        @foreach (var gallery in Galleries)
+        {
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <img src="/images/products/@gallery.ImageName" class="card-img-top" alt="Gallery Image">
+                    <div class="card-body">
+                        <a class="btn btn-danger btn-sm" @onclick="() => DeleteGalleryImage(gallery.Id)">Delete</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

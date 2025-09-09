@@ -1,0 +1,30 @@
+    private FluentValidationValidator? _fluentValidationValidator;
+    [Inject]
+    protected ToastService ToastService { get; set; } = default!;
+    [Inject]
+    protected PreloadService PreloadService { get; set; } = default!;
+
+    private async Task SubmitComment()
+    {
+        bool isValid = await _fluentValidationValidator!.ValidateAsync();
+        if (isValid)
+        {
+            PreloadService.Show(SpinnerColor.Light, "Saving data...");
+            //--------------------------
+            Comment.CreateDate = DateTime.Now;
+            Comment.ProductId = Product.Id;
+            //--------------------------
+            using var context = DbContextFactory.CreateDbContext();
+            //--------------------------
+            context.Comments.Add(Comment);
+            await context.SaveChangesAsync();
+            //--------------------------
+            Comments = await context.Comments.Where(x => x.ProductId == Product.Id).ToListAsync();
+            Comment = new();
+            //--------------------------
+            await Task.Delay(1500); 
+            PreloadService.Hide();
+            ToastService.Notify(new(ToastType.Success, "Successfully saved!"));
+        }
+
+    }

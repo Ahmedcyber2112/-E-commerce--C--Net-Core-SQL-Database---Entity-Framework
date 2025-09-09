@@ -1,0 +1,12 @@
+<button type="submit" class="btn btn-primary" disabled="@(loading?"disabled":null)">
+    @if (loading)
+    {
+        <Spinner Class="me-3" Type="SpinnerType.Dots" Color="SpinnerColor.Light" />
+    }
+    else
+    {
+        <span>
+            Recovery
+        </span>
+    }
+</button>

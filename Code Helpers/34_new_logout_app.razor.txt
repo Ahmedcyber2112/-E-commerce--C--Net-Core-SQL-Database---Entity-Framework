@@ -1,0 +1,5 @@
+ window.logout = function () {
+     const url = new URL("/LogoutHandler", window.location.origin);
+
+     window.location.href = url;  
+ };

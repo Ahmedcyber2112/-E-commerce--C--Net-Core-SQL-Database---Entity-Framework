@@ -1,0 +1,36 @@
+@if (!string.IsNullOrEmpty(Order.CouponCode))
+{
+    <div class="alert alert-success" role="alert">
+        Coupon successfully applied
+    </div>
+
+}
+else
+{
+    <div class="checkout_info coupon_info row">
+        <div class="col-8">
+            <input placeholder="Coupon code" @bind-value="CouponCode" class="form-control" type="text" name="couponCode">
+        </div>
+        <div class="col-4">
+            <button type="submit" class="btn btn-primary btn-block w-100" disabled="@(IsLoading?"disabled":null)" @onclick="async()=>await ApplyCoupon()">
+                @if (IsLoading)
+                {
+                    <Spinner Class="me-3" Type="SpinnerType.Dots" Color="SpinnerColor.Light" />
+                }
+                else
+                {
+                    <span>
+                        Apply
+                    </span>
+                }
+            </button>
+        </div>
+        <br />
+        @if (!string.IsNullOrEmpty(ErrorMessage))
+        {
+            <div class="alert alert-danger" role="alert">
+                @ErrorMessage
+            </div>
+        }
+    </div>
+}

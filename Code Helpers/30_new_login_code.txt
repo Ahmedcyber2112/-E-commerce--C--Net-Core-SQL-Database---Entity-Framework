@@ -1,0 +1,26 @@
+    // Use the User model directly for binding
+    [SupplyParameterFromForm]
+    public LoginViewModel LoginModel { get; set; } = new();
+
+    private string? _errorMessage = null;
+    private bool loading = false;
+
+    private async Task HandleValidSubmit()
+    {
+        loading = true;
+        await Task.Delay(1500);
+
+        using var _context = DbFactory.CreateDbContext();
+        var user = await _context.Users.FirstOrDefaultAsync(x => x.Email == LoginModel.Email.ToLower().Trim() && x.Password == LoginModel.Password.Trim());
+
+        if (user != null)
+        {
+            await JS.InvokeVoidAsync("submitLoginForm", LoginModel.Email, LoginModel.Password);
+        }
+        else
+        {
+            _errorMessage = "Invalid username or password.";
+            loading = false;
+        }
+
+    }

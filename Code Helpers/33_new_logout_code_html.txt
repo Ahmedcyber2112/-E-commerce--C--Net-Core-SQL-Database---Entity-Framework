@@ -1,0 +1,13 @@
+@using Microsoft.AspNetCore.Components.Authorization
+@inject IJSRuntime JS
+@rendermode InteractiveServer
+
+<CascadingAuthenticationState>
+ 
+</CascadingAuthenticationState>
+
+@code {
+    private async Task RedirectToLogout(){
+        await JS.InvokeVoidAsync("logout");
+    }
+}

@@ -1,0 +1,12 @@
+// --- Authentication Configuration START ---
+builder.Services.AddAuthentication("MyCookieAuth") // Use a specific scheme name
+    .AddCookie("MyCookieAuth", options => // Must match scheme name above
+    {
+        options.Cookie.Name = "OnlineShop.Auth";
+        options.LoginPath = "/login"; // Page users are sent to when they need to log in
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(30); // Cookie expiration
+    });
+
+builder.Services.AddAuthorization();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<LoginService>();

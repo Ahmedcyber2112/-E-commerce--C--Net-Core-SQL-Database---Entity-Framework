@@ -1,0 +1,45 @@
+    private bool loading = false;
+
+    private async Task HandleValidSubmit()
+    {
+        loading = true;
+        await Task.Delay(1500);
+        ////-------------------------------------------
+
+        using var _context = DbFactory.CreateDbContext();
+
+        var foundUser = _context.Users.FirstOrDefault(x => x.Email == RecoveryModel.Email.ToLower().Trim());
+        if (foundUser == null)
+        {
+            _errorMessage = "Email is not exist";
+		loading = false;
+
+            return;
+        }
+
+        ////-------------------------------------------
+
+        foundUser.RecoveryCode = new Random().Next(10000, 100000);
+        _context.Users.Update(foundUser);
+        _context.SaveChanges();
+
+        ////-------------------------------------------
+
+        MailMessage mail = new MailMessage();
+        SmtpClient SmtpServer = new SmtpClient("smtp.gmail.com");
+
+        mail.From = new MailAddress("emailrazortest@gmail.com");
+        mail.To.Add(foundUser.Email);
+        mail.Subject = "Recovery code";
+        mail.Body = "youre recovery code:" + foundUser.RecoveryCode;
+
+        SmtpServer.Port = 587;
+        SmtpServer.Credentials = new System.Net.NetworkCredential("emailrazortest@gmail.com", "gmaj evef xyjj kwik");
+        SmtpServer.EnableSsl = true;
+
+         await SmtpServer.SendMailAsync(mail);
+
+        loading = false;
+        NavigationManager.NavigateTo("/login");
+        
+    }

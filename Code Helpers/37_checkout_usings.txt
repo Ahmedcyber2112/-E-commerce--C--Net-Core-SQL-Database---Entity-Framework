@@ -1,0 +1,12 @@
+@using Blazored.FluentValidation
+@using FluentValidation
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using OnlineShopBlazor.Models.ViewModels
+@using System.Security.Claims
+@inject IDbContextFactory<OnlineShopContext> DbContextFactory
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+@inject IValidator<Order> Validator
+@attribute [Authorize]

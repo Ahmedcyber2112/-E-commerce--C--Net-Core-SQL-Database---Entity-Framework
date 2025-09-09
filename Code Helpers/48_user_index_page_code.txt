@@ -1,0 +1,42 @@
+    public User UserInfo { get; set; } = new User();
+
+    private OnlineShopOrginalContext context = default!; // Database context instance
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Create a new database context instance
+        context = DbFactory.CreateDbContext();
+        var userId = await GetUserIdAsync();
+
+        if (userId > 0)
+        {
+            UserInfo = await context.Users.FirstOrDefaultAsync(x => x.Id == userId);
+        }
+        else
+        {
+            NavigationManager.NavigateTo("/login");
+        }
+    }
+
+    private async Task<int> GetUserIdAsync()
+    {
+        // Get the currently authenticated user
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user.Identity?.IsAuthenticated == true)
+        {
+            // Try to extract and parse the user ID from claims
+            var userIdClaim = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (int.TryParse(userIdClaim, out int parsedUserId))
+            {
+                return parsedUserId;
+            }
+        }
+
+        // Return 0 if user is not authenticated or user ID is invalid
+        return 0;
+    }
+
+    public async ValueTask DisposeAsync()
+        => await context.DisposeAsync(); // Dispose of the database context when the component is disposed

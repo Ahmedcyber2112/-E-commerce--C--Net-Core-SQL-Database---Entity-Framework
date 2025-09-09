@@ -1,0 +1,20 @@
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    private Product? Product { get; set; } = new();
+    private List<ProductGallery> Galleries { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        using var dbContext = DbFactory.CreateDbContext();
+
+        Product = await dbContext.Products.FirstOrDefaultAsync(x => x.Id == Id);
+
+        if (Product==null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+        Galleries = dbContext.ProductGalleries.Where(x => x.ProductId == Product.Id).ToList();
+
+    }

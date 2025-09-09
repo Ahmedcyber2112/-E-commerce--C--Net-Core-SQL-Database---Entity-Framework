@@ -1,0 +1,42 @@
+    private Order? order; // Holds the selected order
+    public List<OrderDetail> OrderDetails { get; set; } // Holds the order's product details
+    [SupplyParameterFromQuery]
+    private int Id { get; set; } // Order ID from query string
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        var userId = await GetUserIdAsync();
+
+        // Load the order only if it belongs to the logged-in user
+        order = await context.Orders.FirstOrDefaultAsync(m => m.Id == Id && m.UserId == userId);
+
+        if (order is null)
+        {
+            // Redirect to notfound if the order doesn't exist or is not the user's
+            NavigationManager.NavigateTo("notfound");
+        }
+
+        // Load the order's product details
+        OrderDetails = await context.OrderDetails
+            .Where(m => m.OrderId == Id)
+            .ToListAsync();
+    }
+
+    private async Task<int> GetUserIdAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user.Identity?.IsAuthenticated == true)
+        {
+            var userIdClaim = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (int.TryParse(userIdClaim, out int parsedUserId))
+            {
+                return parsedUserId;
+            }
+        }
+
+        // Return 0 if not authenticated or no valid user ID claim
+        return 0;
+    }

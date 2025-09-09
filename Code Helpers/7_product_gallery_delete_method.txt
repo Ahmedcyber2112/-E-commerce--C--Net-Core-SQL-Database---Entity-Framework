@@ -1,0 +1,42 @@
+private Product? product;
+
+[SupplyParameterFromQuery]
+private int Id { get; set; }
+
+protected override async Task OnInitializedAsync()
+{
+    using var context = DbFactory.CreateDbContext();
+    product = await context.Products.FirstOrDefaultAsync(m => m.Id == Id);
+
+    if (product is null)
+    {
+        NavigationManager.NavigateTo("notfound");
+    }
+}
+
+private async Task DeleteProduct()
+{
+    if (System.IO.File.Exists(Directory.GetCurrentDirectory() + "\\wwwroot\\images\\products\\" + product.ImageName))
+    {
+        System.IO.File.Delete(Directory.GetCurrentDirectory() + "\\wwwroot\\images\\products\\" + product.ImageName);
+    }
+    //-------------------------------
+    using var context = DbFactory.CreateDbContext();
+    context.Products.Remove(product!);
+    //-------------------------------
+    var galleries = await context.ProductGalleries.Where(x => x.ProductId == product.Id).ToListAsync();
+    //-------------------------------
+    foreach (var item in galleries)
+    {
+
+        if (System.IO.File.Exists(Directory.GetCurrentDirectory() + "\\wwwroot\\images\\products\\" + item.ImageName))
+        {
+            System.IO.File.Delete(Directory.GetCurrentDirectory() + "\\wwwroot\\images\\products\\" + item.ImageName);
+        }
+
+        context.ProductGalleries.Remove(item);
+    }
+    //-------------------------------
+    await context.SaveChangesAsync();
+    NavigationManager.NavigateTo("/products");
+}
